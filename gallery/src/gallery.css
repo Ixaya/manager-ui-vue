@@ -1,0 +1,32 @@
+/*
+ * The gallery's own styles. It is documentation, not part of the library, so it
+ * uses the tokens directly and keeps its additions to layout only.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--mgr-color-surface-base);
+  color: var(--mgr-color-text-primary);
+  font-family: var(--mgr-font-family-sans);
+  font-size: var(--mgr-font-size-md);
+  line-height: var(--mgr-line-height-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+a {
+  color: var(--mgr-color-accent-base);
+}

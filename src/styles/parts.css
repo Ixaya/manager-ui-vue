@@ -1,0 +1,181 @@
+/*
+ * Shared parts of the language. Every value here comes from a token: if a
+ * colour, a radius or a duration is not a token, it does not belong in this file.
+ *
+ * The rules the whole library obeys, stated once:
+ *   - A control is a 1 px border, a 6 px radius and a flat surface — no shadow.
+ *     Elevation is reserved for things that actually float (menu, modal, drawer).
+ *   - Focus is always the same 2 px outline at 2 px offset, never a colour change
+ *     that a keyboard user cannot tell apart from hover.
+ *   - Disabled controls keep their shape and lose contrast; they never disappear.
+ */
+
+.mgr-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mgr-control {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: var(--mgr-size-control-md);
+  padding: 0 var(--mgr-space-8);
+  font-family: var(--mgr-font-family-sans);
+  font-size: var(--mgr-font-size-md);
+  line-height: var(--mgr-line-height-snug);
+  color: var(--mgr-color-text-primary);
+  background-color: var(--mgr-color-surface-raised);
+  border: var(--mgr-size-border) solid var(--mgr-color-border-control);
+  border-radius: var(--mgr-radius-md);
+  transition:
+    border-color var(--mgr-duration-fast) var(--mgr-easing-standard),
+    background-color var(--mgr-duration-fast) var(--mgr-easing-standard),
+    color var(--mgr-duration-fast) var(--mgr-easing-standard);
+  appearance: none;
+}
+
+.mgr-control::placeholder {
+  color: var(--mgr-color-text-tertiary);
+  opacity: 1;
+}
+
+.mgr-control:hover:not(:disabled):not([readonly]) {
+  border-color: var(--mgr-color-accent-base);
+}
+
+.mgr-control:focus-visible {
+  outline: var(--mgr-size-focus-ring) solid var(--mgr-color-border-focus);
+  outline-offset: var(--mgr-size-focus-offset);
+}
+
+.mgr-control[aria-invalid='true'] {
+  border-color: var(--mgr-color-status-danger-ink);
+  border-width: var(--mgr-size-focus-ring);
+  padding-left: calc(var(--mgr-space-8) - var(--mgr-size-border));
+  padding-right: calc(var(--mgr-space-8) - var(--mgr-size-border));
+}
+
+.mgr-control:disabled {
+  color: var(--mgr-color-text-disabled);
+  background-color: var(--mgr-color-surface-sunken);
+  border-color: var(--mgr-color-border-subtle);
+  cursor: not-allowed;
+}
+
+.mgr-control[readonly] {
+  background-color: var(--mgr-color-surface-sunken);
+}
+
+.mgr-control--sm {
+  min-height: var(--mgr-size-control-sm);
+  font-size: var(--mgr-font-size-sm);
+  padding: 0 var(--mgr-space-6);
+}
+
+.mgr-control--lg {
+  min-height: var(--mgr-size-control-lg);
+  font-size: var(--mgr-font-size-lg);
+  padding: 0 var(--mgr-space-12);
+}
+
+.mgr-control--numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Field furniture ---------------------------------------------------------- */
+
+.mgr-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--mgr-space-4);
+  margin-bottom: var(--mgr-space-6);
+  font-family: var(--mgr-font-family-sans);
+  font-size: var(--mgr-font-size-sm);
+  font-weight: var(--mgr-font-weight-medium);
+  line-height: var(--mgr-line-height-snug);
+  color: var(--mgr-color-text-secondary);
+}
+
+.mgr-label__required {
+  color: var(--mgr-color-status-danger-ink);
+}
+
+.mgr-hint,
+.mgr-error {
+  margin: var(--mgr-space-6) 0 0;
+  font-family: var(--mgr-font-family-sans);
+  font-size: var(--mgr-font-size-sm);
+  line-height: var(--mgr-line-height-snug);
+}
+
+.mgr-hint {
+  color: var(--mgr-color-text-tertiary);
+}
+
+.mgr-error {
+  display: flex;
+  gap: var(--mgr-space-6);
+  align-items: baseline;
+  color: var(--mgr-color-status-danger-ink);
+  font-weight: var(--mgr-font-weight-medium);
+}
+
+.mgr-error::before {
+  content: '';
+  flex: none;
+  width: var(--mgr-space-6);
+  height: var(--mgr-space-6);
+  border-radius: var(--mgr-radius-sm);
+  background-color: currentColor;
+  transform: translateY(calc(var(--mgr-space-2) * -1));
+}
+
+/* Surfaces that group content --------------------------------------------- */
+
+.mgr-panel {
+  box-sizing: border-box;
+  background-color: var(--mgr-color-surface-raised);
+  border: var(--mgr-size-border) solid var(--mgr-color-border-subtle);
+  border-radius: var(--mgr-radius-md);
+}
+
+/* Structural type: headings inside components, not page headings ----------- */
+
+.mgr-eyebrow {
+  margin: 0;
+  font-family: var(--mgr-font-family-sans);
+  font-size: var(--mgr-font-size-sm);
+  font-weight: var(--mgr-font-weight-medium);
+  letter-spacing: var(--mgr-tracking-normal);
+  color: var(--mgr-color-text-secondary);
+}
+
+.mgr-title {
+  margin: 0;
+  font-family: var(--mgr-font-family-sans);
+  font-size: var(--mgr-font-size-xl);
+  font-weight: var(--mgr-font-weight-semibold);
+  line-height: var(--mgr-line-height-tight);
+  letter-spacing: var(--mgr-tracking-tight);
+  color: var(--mgr-color-text-primary);
+}
+
+.mgr-title--lg {
+  font-size: var(--mgr-font-size-2xl);
+}
+
+.mgr-body {
+  margin: 0;
+  font-family: var(--mgr-font-family-sans);
+  font-size: var(--mgr-font-size-md);
+  line-height: var(--mgr-line-height-normal);
+  color: var(--mgr-color-text-secondary);
+}

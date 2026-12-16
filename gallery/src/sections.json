@@ -1,0 +1,326 @@
+{
+  "groups": [
+    {
+      "id": "foundations",
+      "title": "Foundations",
+      "page": "foundations",
+      "items": [
+        { "id": "colour", "title": "Colour", "page": "foundations", "intent": "Semantic roles, not hues: a component asks for `text.secondary`, never for a blue. Dark is a token, not a filter." },
+        { "id": "type", "title": "Type", "page": "foundations", "intent": "System sans at a fixed UI scale, tabular digits for anything that is a number. Identity comes from rhythm, not from a downloaded webfont." },
+        { "id": "space", "title": "Space and shape", "page": "foundations", "intent": "A 4 px grid with named steps, three radii, elevation reserved for what floats." },
+        { "id": "motion", "title": "Motion", "page": "foundations", "intent": "One duration ladder and one reduced-motion block that turns every animation down to 1 ms." }
+      ]
+    },
+    {
+      "id": "manager",
+      "title": "Manager",
+      "page": "manager",
+      "items": [
+        {
+          "id": "module-screen", "title": "A module screen, assembled", "page": "manager",
+          "intent": "The closing criterion: a slot in the navigation, a permission boundary, a list wired to the API shape and the four states — without writing a line of component CSS. Switch the signed-in role and the screen answers honestly."
+        },
+        {
+          "id": "module-slot", "title": "MgrModuleSlot", "page": "manager",
+          "intent": "Mounts what the modules registry declares for one slot of the template. The template names `admin.nav.secondary` and gets whatever the active modules put there — it never knows which module drew it.",
+          "keyboard": ["Entries are links or buttons: Tab reaches each one, Enter follows it.", "An empty `nav` renders nothing; an empty `list` says it is empty, because in a content slot the absence is the information."],
+          "props": [
+            { "name": "slot", "type": "string", "note": "`admin.nav.primary`, `admin.nav.secondary`, `admin.content.top`, `admin.content.aside`, or a module's own." },
+            { "name": "registry", "type": "ModuleRegistry", "note": "`{ slots: Record<string, ModuleSlotEntry[]> }`, as the registry hands it over." },
+            { "name": "variant", "type": "'nav' | 'list' | 'inline'", "default": "'nav'" },
+            { "name": "label", "type": "string", "note": "Names the navigation landmark; give each slot on a page its own." },
+            { "name": "emptyText", "type": "string", "note": "What the host calls the slot in prose, for the `list` variant." }
+          ]
+        },
+        {
+          "id": "permission-gate", "title": "MgrPermissionGate", "page": "manager",
+          "intent": "Shows or hides by the framework's `can()`. It fails closed: without a wired `can()`, the content stays hidden instead of assuming permission.",
+          "props": [
+            { "name": "require", "type": "string | string[]", "note": "One permission, or several. Empty means «anyone signed in»." },
+            { "name": "mode", "type": "'all' | 'any'", "default": "'all'" },
+            { "name": "fallback", "type": "'hide' | 'state'", "default": "'hide'", "note": "`hide` for a control or a menu entry; `state` for a region or a page." },
+            { "name": "dense", "type": "boolean", "default": "false" }
+          ]
+        },
+        {
+          "id": "state", "title": "MgrState", "page": "manager",
+          "intent": "The four states of a Manager screen, and the renderer for the REST error envelope. `message` is the sentence the server wrote; the diagnostics under `error` are shown once, in small type, for whoever has to file the bug.",
+          "props": [
+            { "name": "variant", "type": "'empty' | 'loading' | 'error' | 'forbidden'" },
+            { "name": "error", "type": "RestError | null", "default": "null", "note": "`{ status, message, httpStatus?, error? }`, straight from the API." },
+            { "name": "permission", "type": "string", "note": "The permission the caller lacks, named in the `forbidden` state." },
+            { "name": "title / description / actionLabel", "type": "string", "note": "Override the default words when the screen knows more." },
+            { "name": "showAction", "type": "boolean", "default": "true", "note": "Off when the screen offers its own recovery." },
+            { "name": "dense", "type": "boolean", "default": "false" }
+          ]
+        },
+        {
+          "id": "data-table", "title": "MgrDataTable", "page": "manager",
+          "intent": "The list screen of a module: search, rows, and a footer that says how many there are. Wired to `{ data, total, filtered }` — and when the search narrowed the set it says so in words.",
+          "keyboard": ["Arrow keys walk the rows; Enter activates the row you are on.", "The search box is a labelled input, not a placeholder-as-label."],
+          "props": [
+            { "name": "result", "type": "ManagerListResponse", "note": "`{ data, total, filtered? }`." },
+            { "name": "columns", "type": "TableColumn[]" },
+            { "name": "label", "type": "string", "note": "Names the table and its pagination." },
+            { "name": "state", "type": "'ready' | 'loading' | 'empty' | 'error' | 'forbidden'", "default": "'ready'" },
+            { "name": "searchable", "type": "boolean", "default": "true" },
+            { "name": "noun", "type": "string", "default": "'rows'", "note": "What is being counted." },
+            { "name": "page / pageSize / sort", "type": "number | SortState", "default": "1 / 25 / null" }
+          ]
+        },
+        {
+          "id": "module-card", "title": "MgrModuleCard", "page": "manager",
+          "intent": "One module in the admin's list, showing what the registry says about it — `enabled`, `disabled`, `invalid` with the reason, `unchecked` — not what the manifest claims.",
+          "props": [
+            { "name": "module", "type": "ModuleManifest", "note": "`name`, `contract`, `title`, `description`, `license`, `provides`, `state`, `stateDetail`, `permission`, and `version`/`manager` when it is third-party." },
+            { "name": "canManage", "type": "boolean", "default": "false", "note": "Without it the card says it is read only instead of showing a control that will 403." },
+            { "name": "busy", "type": "boolean", "default": "false" }
+          ]
+        },
+        {
+          "id": "session-list", "title": "MgrSessionList", "page": "manager",
+          "intent": "The sessions an account has open, one row per device. The session holding this browser is never revocable from here: that is what «Sign out» is for.",
+          "props": [
+            { "name": "sessions", "type": "ManagerSession[]", "note": "`id`, `device`, `browser?`, `os?`, `ip?`, `location?`, `lastSeen` (ISO 8601), `current?`." },
+            { "name": "revoking", "type": "string | null", "default": "null", "note": "Id whose revocation is in flight." },
+            { "name": "canRevoke", "type": "boolean", "default": "true" },
+            { "name": "state", "type": "'ready' | 'loading' | 'error' | 'forbidden' | 'empty'", "default": "'ready'" }
+          ]
+        },
+        {
+          "id": "login-form", "title": "MgrLoginForm", "page": "manager",
+          "intent": "The way into Manager, against `/auth/api/login`. It collects and emits; it never keeps the password, never shows it back, and never claims success — a good password ends in a redirect, not in a «Welcome!».",
+          "props": [
+            { "name": "loading", "type": "boolean", "default": "false" },
+            { "name": "error", "type": "RestError | null", "default": "null", "note": "A bad password is a 401 with a sentence, rendered as it arrived." },
+            { "name": "notice", "type": "string", "note": "A line above the form: signed out, session expired." },
+            { "name": "passkeyEnabled", "type": "boolean", "default": "false", "note": "Only rendered when the host says the feature exists." },
+            { "name": "ssoProviders", "type": "{ id, label }[]", "default": "[]" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forms",
+      "title": "Substrate · forms",
+      "page": "forms",
+      "items": [
+        {
+          "id": "button", "title": "MgrButton", "page": "forms",
+          "intent": "The action that ends a form or a row. Four variants, three sizes, and a loading state that keeps the label in place.",
+          "keyboard": ["Enter and Space activate it, as a native button does.", "Focus is never moved away while loading: the control stays in the tab order."],
+          "props": [
+            { "name": "variant", "type": "'primary' | 'secondary' | 'ghost' | 'danger'", "default": "'primary'", "note": "One primary per screen region." },
+            { "name": "size", "type": "'sm' | 'md' | 'lg'", "default": "'md'" },
+            { "name": "type", "type": "'button' | 'submit' | 'reset'", "default": "'button'" },
+            { "name": "block", "type": "boolean", "default": "false" },
+            { "name": "iconOnly", "type": "boolean", "default": "false", "note": "Requires aria-label." },
+            { "name": "loading", "type": "boolean", "default": "false", "note": "Sets aria-busy and blocks the click." },
+            { "name": "disabled", "type": "boolean", "default": "false" }
+          ]
+        },
+        {
+          "id": "form-field", "title": "MgrFormField", "page": "forms",
+          "intent": "Owns the label, the hint, the error and the ids that tie them to the control. Validation is part of the system, not of each screen.",
+          "keyboard": ["The label is a real <label for>: clicking it focuses the control."],
+          "props": [
+            { "name": "label", "type": "string" },
+            { "name": "hint", "type": "string", "note": "Always visible, also while there is an error." },
+            { "name": "error", "type": "string | null", "default": "null", "note": "Presence of a message is what makes the field invalid." },
+            { "name": "required", "type": "boolean", "default": "false" },
+            { "name": "id", "type": "string", "note": "Point at a control outside this component." }
+          ]
+        },
+        {
+          "id": "input", "title": "MgrInput", "page": "forms",
+          "intent": "One text box for every text-like value, with an optional prefix or suffix and right-aligned tabular digits for amounts.",
+          "props": [
+            { "name": "type", "type": "'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number' | 'date' | 'time'", "default": "'text'" },
+            { "name": "size", "type": "'sm' | 'md' | 'lg'", "default": "'md'" },
+            { "name": "numeric", "type": "boolean", "default": "false" },
+            { "name": "prefix / suffix", "type": "string" },
+            { "name": "invalid", "type": "boolean", "default": "false" },
+            { "name": "disabled / readonly", "type": "boolean", "default": "false" }
+          ]
+        },
+        {
+          "id": "textarea", "title": "MgrTextarea", "page": "forms",
+          "intent": "Multi-line text. The counter is decorative; the character limit is enforced by the native attribute.",
+          "props": [
+            { "name": "rows", "type": "number", "default": "4" },
+            { "name": "maxlength", "type": "number" },
+            { "name": "autoGrow", "type": "boolean", "default": "false" }
+          ]
+        },
+        {
+          "id": "select", "title": "MgrSelect", "page": "forms",
+          "intent": "A native <select>, styled. The platform picker, type-ahead and screen-reader behaviour come free; use MgrCombobox when the list needs filtering.",
+          "props": [
+            { "name": "placeholder", "type": "string" },
+            { "name": "size", "type": "'sm' | 'md' | 'lg'", "default": "'md'" },
+            { "name": "invalid", "type": "boolean", "default": "false" }
+          ]
+        },
+        {
+          "id": "combobox", "title": "MgrCombobox", "page": "forms",
+          "intent": "A searchable list for when the options are many or need a second line. Implements the ARIA combobox pattern with an announced active option.",
+          "keyboard": ["Down and Up move the active option; the input keeps focus.", "Enter selects it, Escape closes without choosing, Tab closes and moves on.", "Disabled options are skipped by the keyboard."],
+          "props": [
+            { "name": "options", "type": "ComboboxOption[]", "note": "{ value, label, hint?, disabled? }" },
+            { "name": "placeholder", "type": "string" },
+            { "name": "emptyText", "type": "string", "default": "'No matches'" },
+            { "name": "resultsNoun", "type": "string", "default": "'results'" },
+            { "name": "invalid", "type": "boolean", "default": "false" }
+          ]
+        },
+        {
+          "id": "checkbox", "title": "MgrCheckbox", "page": "forms",
+          "intent": "A boolean. The native input stays in the accessibility tree; only its painting is replaced.",
+          "props": [
+            { "name": "modelValue", "type": "boolean", "default": "false" },
+            { "name": "indeterminate", "type": "boolean", "default": "false" },
+            { "name": "disabled / invalid", "type": "boolean", "default": "false" }
+          ]
+        },
+        {
+          "id": "radio", "title": "MgrRadioGroup / MgrRadio", "page": "forms",
+          "intent": "One choice among a few, with a question attached: a group without a legend is a list of options nobody can interpret.",
+          "keyboard": ["Arrow keys move between radios, as native radio groups do."],
+          "props": [
+            { "name": "legend", "type": "string", "note": "Required on the group: it is the question." },
+            { "name": "value", "type": "string | number", "note": "On each radio." },
+            { "name": "hint / error", "type": "string" },
+            { "name": "disabled", "type": "boolean", "default": "false" }
+          ]
+        },
+        {
+          "id": "upload", "title": "MgrUpload", "page": "forms",
+          "intent": "Choose or drop files. A file that is rejected is named with the reason, never silently dropped; nothing is uploaded by this component.",
+          "keyboard": ["The native file input covers the drop area: Tab reaches it, Enter opens the picker."],
+          "props": [
+            { "name": "accept", "type": "string" },
+            { "name": "multiple", "type": "boolean", "default": "false" },
+            { "name": "maxSizeMb", "type": "number", "default": "10" },
+            { "name": "hint", "type": "string" },
+            { "name": "disabled / invalid", "type": "boolean", "default": "false" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "structure",
+      "title": "Substrate · structure",
+      "page": "structure",
+      "items": [
+        {
+          "id": "table", "title": "MgrTable", "page": "structure",
+          "intent": "Sorting, paging and the four states in one component. One prop decides whether it sorts what it has or asks the server: total omitted means local.",
+          "keyboard": ["Arrow Up and Down walk the rows, Home and End jump to the ends.", "Enter or Space activates the row you are on.", "Sortable headers are buttons with aria-sort on the th."],
+          "props": [
+            { "name": "columns", "type": "TableColumn[]" },
+            { "name": "rows", "type": "Record<string, unknown>[]" },
+            { "name": "rowKey", "type": "string", "default": "'id'" },
+            { "name": "total", "type": "number", "note": "Omit for client-side sorting and paging." },
+            { "name": "page / pageSize", "type": "number", "default": "1 / 25" },
+            { "name": "sort", "type": "{ key, direction } | null", "default": "null" },
+            { "name": "state", "type": "'ready' | 'loading' | 'empty' | 'error' | 'forbidden'", "default": "'ready'" },
+            { "name": "density", "type": "'default' | 'compact'", "default": "'default'" },
+            { "name": "label", "type": "string" }
+          ]
+        },
+        {
+          "id": "card", "title": "MgrCard", "page": "structure",
+          "intent": "Groups content on a raised surface with a hairline. No shadow: a card is not floating, it is a section.",
+          "props": [
+            { "name": "title / subtitle", "type": "string" },
+            { "name": "padding", "type": "'none' | 'md'", "default": "'md'" },
+            { "name": "interactive", "type": "boolean", "default": "false" }
+          ]
+        },
+        {
+          "id": "tabs", "title": "MgrTabs", "page": "structure",
+          "intent": "Sections of one record, not navigation between pages.",
+          "keyboard": ["Left and Right move between tabs and activate them; Home and End jump to the ends."],
+          "props": [
+            { "name": "tabs", "type": "TabItem[]" },
+            { "name": "label", "type": "string" },
+            { "name": "modelValue", "type": "string" }
+          ]
+        },
+        {
+          "id": "pagination", "title": "MgrPagination", "page": "structure",
+          "intent": "Where you are in a long list, in words and in buttons. Announces the range so a screen reader hears it move.",
+          "props": [
+            { "name": "page / pageSize / total", "type": "number" },
+            { "name": "pageSizes", "type": "number[]", "default": "[25, 50, 100]" },
+            { "name": "noun", "type": "string", "default": "'rows'" },
+            { "name": "label", "type": "string", "default": "'Pagination'" }
+          ]
+        },
+        {
+          "id": "menu", "title": "MgrMenu", "page": "structure",
+          "intent": "A short list of actions attached to a control, with the ARIA menu pattern and focus returned to the trigger.",
+          "keyboard": ["Down opens and focuses the first item; Up opens on the last.", "Up and Down wrap, Home and End jump, Escape closes and returns focus.", "Tab closes the menu and lets focus move on."],
+          "props": [
+            { "name": "items", "type": "MenuItem[]" },
+            { "name": "label", "type": "string", "default": "'Actions'" },
+            { "name": "align", "type": "'start' | 'end'", "default": "'start'" }
+          ]
+        },
+        {
+          "id": "breadcrumbs", "title": "MgrBreadcrumbs", "page": "structure",
+          "intent": "Where this record sits. The list wraps instead of hiding crumbs behind an ellipsis: hiding navigation is not compaction.",
+          "props": [
+            { "name": "items", "type": "BreadcrumbItem[]" },
+            { "name": "label", "type": "string", "default": "'Breadcrumb'" }
+          ]
+        },
+        {
+          "id": "modal", "title": "MgrModal", "page": "structure",
+          "intent": "One decision that must be made before anything else. Focus moves to the panel, Tab cannot leave, Escape closes, focus comes back.",
+          "keyboard": ["Focus enters the panel, which carries the title.", "Tab cycles inside; Escape closes when the modal is dismissible.", "On close, focus returns to whatever opened it."],
+          "props": [
+            { "name": "title", "type": "string" },
+            { "name": "description", "type": "string" },
+            { "name": "size", "type": "'sm' | 'md' | 'lg'", "default": "'md'" },
+            { "name": "dismissible", "type": "boolean", "default": "true" }
+          ]
+        },
+        {
+          "id": "drawer", "title": "MgrDrawer", "page": "structure",
+          "intent": "The same promises as the modal, for work that needs more room than a decision: filters, a detail panel, a long form.",
+          "props": [
+            { "name": "title / description", "type": "string" },
+            { "name": "side", "type": "'start' | 'end'", "default": "'end'" },
+            { "name": "size", "type": "'sm' | 'md' | 'lg'", "default": "'md'" },
+            { "name": "dismissible", "type": "boolean", "default": "true" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "states",
+      "title": "Feedback",
+      "page": "states",
+      "items": [
+        {
+          "id": "spinner", "title": "MgrSpinner", "page": "states",
+          "intent": "A ring that says work is happening, with words for the people who cannot see it. It holds still under reduced motion, because the words carry the state.",
+          "props": [
+            { "name": "size", "type": "'sm' | 'md' | 'lg'", "default": "'md'" },
+            { "name": "label", "type": "string", "default": "'Loading'" },
+            { "name": "decorative", "type": "boolean", "default": "false", "note": "Inside a button, where the state is already announced." }
+          ]
+        },
+        {
+          "id": "badge", "title": "MgrBadge", "page": "states",
+          "intent": "A short status on a record. The tone is repeated by a dot and by the words, so it survives greyscale and colour blindness.",
+          "props": [
+            { "name": "tone", "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info'", "default": "'neutral'" },
+            { "name": "dot", "type": "boolean", "default": "false" }
+          ]
+        }
+      ]
+    }
+  ]
+}

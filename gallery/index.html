@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ixaya design language — Vue components</title>
+    <meta
+      name="description"
+      content="Every component of @ixaya/ui-vue with all its variants, the four states, the tokens behind them and the measured contrast pairs."
+    />
+    <script>
+      // Theme before first paint: the choice lives in localStorage, but the OS
+      // preference is the default. This is the only inline script on the page.
+      try {
+        var stored = localStorage.getItem('ixaya-theme');
+        if (stored === 'light' || stored === 'dark') document.documentElement.setAttribute('data-theme', stored);
+      } catch (error) {}
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

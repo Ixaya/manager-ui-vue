@@ -1,0 +1,64 @@
+{
+  "name": "@ixaya/manager-ui-vue",
+  "version": "0.1.0",
+  "description": "Ixaya design language — Vue 3 components built on @ixaya/manager-design-tokens. No UI dependencies.",
+  "license": "MIT",
+  "author": "Ixaya",
+  "homepage": "https://ixaya.org",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ixaya/manager-ui-vue.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./css": "./dist/ixaya-ui.css",
+    "./components/*": "./dist/components/*.js"
+  },
+  "scripts": {
+    "build": "npm run check:magic && vite build && node scripts/report-build.mjs && node scripts/report-api.mjs",
+    "build:gallery": "vite build --config gallery/vite.config.ts",
+    "gallery": "vite --config gallery/vite.config.ts",
+    "preview:gallery": "vite preview --config gallery/vite.config.ts",
+    "check:magic": "node scripts/check-no-magic-values.mjs",
+    "report:api": "node scripts/report-api.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "verify": "npm run check:magic && npm run test && npm run typecheck && npm run build && npm run build:gallery"
+  },
+  "peerDependencies": {
+    "@ixaya/manager-design-tokens": "^0.1.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "@vue/test-utils": "^2.4.6",
+    "axe-core": "^4.10.2",
+    "jsdom": "^26.1.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.0",
+    "vitest": "^3.2.4",
+    "vue": "^3.5.22",
+    "vue-tsc": "^3.1.1"
+  }
+}
