@@ -43,29 +43,28 @@ ship a colour that is not a token.
 - **Three ways to consume it:** the default plugin (`app.use(ManagerUi)`), named imports
   (`import { MgrTable, MgrBadge } from '@ixaya/manager-ui-vue'`), and per-component subpaths
   (`@ixaya/manager-ui-vue/components/*`), so a screen that needs a table does not ship a combobox.
-- **Types for consumers:** `dist/types/index.d.ts` plus per-component declarations, the prop types
-  exported from the package root (`RestError`, `ManagerListResponse`, `TableColumn`, `StateVariant`,
-  …), in `strict` mode.
+- **Types for consumers:** `dist/types/index.d.ts` plus per-component declarations, and the public
+  types exported from the package root (`RestError`, `ManagerListResponse`, `TableColumn`,
+  `StateVariant`, `ModuleState`, …), checked in `strict` mode.
 - **Dark mode from the token, never from a per-component hack:** `<html data-theme="dark">`, or the
   attribute on any element to theme one region; with no attribute the OS preference decides.
 - **The gallery**, the whole library in one page: every variant, both themes selectable with
   `?theme=light|dark`, a full module screen assembled from the components, the measured contrast
   pairs, and a generated prop table per component — `npm run gallery`.
-- **Accessibility as a build property:** one axe test per component, a visible 2 px focus ring on
-  every control, tested keyboard paths (arrow keys over table rows, `aria-sort` on sortable
-  headers, the ARIA combobox pattern, focus trapped and returned by dialogs, Home/End and wrap in
-  the menu), and `prefers-reduced-motion` handled once in the token file (every duration drops to
-  1 ms).
-
-### Notes
-
-- **`@ixaya/manager-design-tokens` is a peer dependency (`^0.1.0`), not a dependency.** The tokens
-  belong to neither implementation: they are the contract between this package and the React
-  sibling, so they live in their own repository and their own release. This package declares no
-  colour, radius, duration or breakpoint of its own.
-- **`vue` (`^3.5.0`) is the only other peer.** There are no UI dependencies.
-- **Guards that fail the build**, not conventions that are asked for politely:
-  - the token package's contrast gate (every declared pair, both modes);
+- **Accessibility as a build property, not a convention:** axe tests in green for 21 components
+  (`tests/a11y.test.ts`, with the combobox, drawer, menu and modal asserted in their open state), a
+  visible 2 px focus ring on every control, keyboard paths that are tested rather than assumed
+  (arrow keys and Home/End over table rows, `aria-sort` on sortable headers, the ARIA combobox
+  pattern with an announced active option, dialogs that trap focus, close on Escape and return it,
+  a menu that wraps and gives focus back to its trigger), and `prefers-reduced-motion` handled once
+  in the token file, where every duration drops to 1 ms. `npm run test` runs 69 tests: 21
+  accessibility, 20 behaviour, 28 on the Manager layer.
+- **Peer dependencies, declared and not bundled:** `vue` (`^3.5.0`) and
+  `@ixaya/manager-design-tokens` (`^0.1.0`). There are no UI dependencies, and this package contains
+  no colour, radius, duration or breakpoint of its own: the tokens are the contract between this
+  package and the React sibling, so they live in their own repository and their own release.
+- **Guards that fail the build**, not rules that are asked for politely:
+  - the token package's contrast gate — every declared colour pair, in both modes;
   - `scripts/check-no-magic-values.mjs` — a colour literal, font stack, shadow, `z-index` or
     duration typed by hand, in the library *and* in the gallery, plus any `var(--mgr-*)` the token
     stylesheet does not define;
@@ -75,5 +74,6 @@ ship a colour that is not a token.
     point at files that do not ship;
   - `scripts/check-consumer-types.sh` — a packed tarball whose types do not resolve in a clean
     project, or whose props stop rejecting a wrong `variant`.
-- **API contract, art direction, React parity and bundle weight** are written in `docs/` and are
-  generated from the same component registry the gallery reads, so they cannot drift silently.
+- **Documentation generated from the same registry the gallery reads**, so it cannot drift
+  silently: `docs/api-manager-ui-vue.md` (112 documented props), plus `docs/direccion-de-arte.md`,
+  `docs/paridad-react.md` and `docs/pesos.md`.
