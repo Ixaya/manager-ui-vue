@@ -31,19 +31,25 @@
       "import": "./dist/index.js"
     },
     "./css": "./dist/ixaya-ui.css",
-    "./components/*": "./dist/components/*.js"
+    "./components/*": {
+      "types": "./dist/types/components/*.d.ts",
+      "import": "./dist/components/*.js"
+    }
   },
   "scripts": {
-    "build": "npm run check:magic && vite build && node scripts/report-build.mjs && node scripts/report-api.mjs",
+    "build": "npm run check:magic && npm run check:coverage && vite build && node scripts/build-types.mjs && node scripts/report-build.mjs && node scripts/report-api.mjs",
+    "build:types": "node scripts/build-types.mjs",
     "build:gallery": "vite build --config gallery/vite.config.ts",
     "gallery": "vite --config gallery/vite.config.ts",
     "preview:gallery": "vite preview --config gallery/vite.config.ts",
     "check:magic": "node scripts/check-no-magic-values.mjs",
+    "check:coverage": "node scripts/check-gallery-coverage.mjs",
     "report:api": "node scripts/report-api.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
-    "verify": "npm run check:magic && npm run test && npm run typecheck && npm run build && npm run build:gallery"
+    "verify": "npm run check:magic && npm run test && npm run typecheck && npm run build && npm run build:gallery",
+    "verify:full": "npm run verify && bash scripts/check-consumer-types.sh"
   },
   "peerDependencies": {
     "@ixaya/manager-design-tokens": "^0.1.0",

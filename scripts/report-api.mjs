@@ -78,4 +78,4 @@ lines.push('');
 
 mkdirSync(path.join(ROOT, 'docs'), { recursive: true });
 writeFileSync(path.join(ROOT, 'docs/api-manager-ui-vue.md'), lines.join('\n'));
-console.log(`report-api: ${componentCount} components, ${propCount} documented props → docs/api-manager-ui-vue.md`);
+console.log(`report-api: ${componentCount} sections, ${propCount} documented props → docs/api-manager-ui-vue.md`);

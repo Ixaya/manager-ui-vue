@@ -43,10 +43,10 @@ registry shows:
 | Tokens repository / package | `Ixaya/manager-design-tokens` / `@ixaya/manager-design-tokens` |
 | React sibling | `Ixaya/manager-ui-react` / `@ixaya/manager-ui-react` |
 
-Two things keep the shorter prefix, on purpose:
+Two things keep a shorter prefix, on purpose:
 
-- **Component names are `Ix*`** (`MgrButton`, `MgrTable`). They are the design language itself and the
-  React implementation exports the same names — an `MgrButton` in Vue and an `MgrButton` in React would
+- **Component names are `Mgr*`** (`MgrButton`, `MgrTable`). They are the design language itself and the
+  React implementation exports the same names — an `MgrButton` in Vue and a `MgrButton` in React would
   break the one rule the owner set: a developer who changes stack does not relearn the system. The
   React card already specifies `<MgrButton variant="primary" disabled>`.
 - **CSS custom properties are `--mgr-*`.** They are the token package's own namespace, and both
@@ -128,6 +128,9 @@ to be an empty list.
 | `scripts/check-no-magic-values.mjs` | A colour literal, a font stack, a shadow, a `z-index` or a duration typed by hand — in the library **and** in the gallery. Also: an unbalanced `var(`/brace, and any `var(--mgr-*)` that the token stylesheet does not define. |
 | `tests/` | A component that mounts with an axe violation, or a keyboard path that does not do what the documentation says. |
 | `vue-tsc` | Types, in `strict` mode, including the gallery. |
+| `scripts/check-gallery-coverage.mjs` | A component on disk with no gallery section, or a section with no prop table — documentation that drifted from the code. |
+| `scripts/build-types.mjs` | A build that cannot produce `dist/types/index.d.ts`, or whose declarations point at files that do not ship. |
+| `scripts/check-consumer-types.sh` | A packed tarball whose types do not resolve in a clean project, or whose props stop rejecting a wrong `variant`. |
 
 That last check exists because of a real defect: a nested token group (`size.control.md`) was shipped
 as `[object Object]`, every control silently fell back to its browser default and a chevron rendered
@@ -138,10 +141,12 @@ at 120 px. The unit tests passed. The browser did not.
 ```bash
 npm install                       # needs the tokens package published (see below)
 npm run gallery                   # the documentation site, in dev
-npm run build                     # guard + library build + weight report
+npm run build                     # guard + library build + types + weight report
+npm run build:types               # dist/types: what `types` in package.json points at
 npm run build:gallery             # static gallery in gallery/dist
-npm run test                      # 41 tests: 21 accessibility, 20 behaviour
+npm run test                      # 69 tests: 21 accessibility, 20 behaviour, 28 Manager layer
 npm run typecheck                 # vue-tsc, strict, library + gallery
+bash scripts/check-consumer-types.sh   # installs the packed tarball and type-checks a consumer
 npm run verify                    # all of the above
 ```
 
