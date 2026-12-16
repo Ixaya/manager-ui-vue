@@ -5,6 +5,7 @@ import { groups } from './sections';
 import FoundationsPage from './pages/Foundations.vue';
 import FormsPage from './pages/Forms.vue';
 import ManagerPage from './pages/Manager.vue';
+import DocsPage from './pages/Docs.vue';
 import StructurePage from './pages/Structure.vue';
 import FeedbackPage from './pages/Feedback.vue';
 
@@ -18,6 +19,7 @@ const PAGES = {
   forms: { title: 'Substrate · forms', lead: 'The atoms of a form, each carrying its own label, hint and error, so a screen cannot forget the wiring.', component: FormsPage },
   structure: { title: 'Substrate · structure', lead: 'The furniture of an admin screen: tables that sort and page, dialogs that keep focus, and the trail that says where you are.', component: StructurePage },
   states: { title: 'Feedback', lead: 'A ring that says work is happening and a status that survives greyscale.', component: FeedbackPage },
+  docs: { title: 'Docs', lead: 'How to install it, wire the permissions, build a list screen, and what the build refuses to ship.', component: DocsPage },
 } as const;
 
 type PageId = keyof typeof PAGES;
@@ -127,6 +129,15 @@ const isCurrent = (page: string, section?: string) =>
               >
                 {{ item.title }}
               </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="rail__group">
+          <p class="rail__group-title">Documentation</p>
+          <ul class="rail__list">
+            <li>
+              <a class="rail__link" href="#/docs" :aria-current="isCurrent('docs') ? 'true' : undefined">Using the package</a>
             </li>
           </ul>
         </div>
