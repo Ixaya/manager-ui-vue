@@ -76,8 +76,12 @@ function onHashChange(): void {
 
 onMounted(() => {
   try {
+    const requested = new URLSearchParams(window.location.search).get('theme');
     const stored = localStorage.getItem('ixaya-theme');
-    if (stored === 'light' || stored === 'dark') theme.value = stored;
+    if (requested === 'light' || requested === 'dark') {
+      theme.value = requested;
+      applyTheme();
+    } else if (stored === 'light' || stored === 'dark') theme.value = stored;
   } catch {
     // Nothing stored, or storage is blocked: the OS preference is the default.
   }

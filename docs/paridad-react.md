@@ -1,4 +1,4 @@
-# Paridad con React — contrato para `@ixaya/ui-react`
+# Paridad con React — contrato para `@ixaya/manager-ui-react`
 
 Escrito por `design-lead` para la tarjeta hermana. La regla del dueño es una: **misma API semántica,
 mismo aspecto**. Esto es lo que hay que cumplir, y lo que se puede discutir.
@@ -7,7 +7,7 @@ mismo aspecto**. Esto es lo que hay que cumplir, y lo que se puede discutir.
 
 1. **Los nombres.** `MgrTable`, `MgrFormField`, `MgrCombobox`… con la misma ortografía. En React el
    componente se exporta con el mismo nombre y las props son las mismas palabras en `camelCase`.
-2. **Las props y sus valores por omisión.** Están en `docs/api-ui-vue.md`, generado desde el mismo
+2. **Las props y sus valores por omisión.** Están en `docs/api-manager-ui-vue.md`, generado desde el mismo
    registro que pinta la galería. Si una prop falta en React, es un hueco, no una decisión.
 3. **Los eventos.** `update:modelValue` → `onChange`; el resto (`activate`, `select`, `change`,
    `reject`, `action`, `close`) con el mismo nombre, en `onXxx`.
