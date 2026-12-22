@@ -6,22 +6,23 @@
 
 | File | Raw | Gzip |
 | --- | ---: | ---: |
-| `ixaya-ui.css` | 49.86 kB | 5.68 kB |
+| `ixaya-ui.css` | 51.88 kB | 6.04 kB |
 | `components/MgrCombobox.js` | 7.98 kB | 2.62 kB |
 | `components/MgrTable.js` | 6.95 kB | 2.39 kB |
 | `components/MgrUpload.js` | 5.65 kB | 2.12 kB |
 | `components/MgrState.js` | 5.32 kB | 1.80 kB |
 | `components/MgrLoginForm.js` | 5.07 kB | 1.71 kB |
 | `components/MgrPagination.js` | 5.00 kB | 1.77 kB |
-| `components/MgrModuleCard.js` | 4.32 kB | 1.50 kB |
+| `components/MgrModuleCard.js` | 4.70 kB | 1.61 kB |
 | `components/MgrMenu.js` | 4.27 kB | 1.67 kB |
 | `components/MgrDrawer.js` | 4.23 kB | 1.55 kB |
 | `components/MgrSessionList.js` | 4.14 kB | 1.48 kB |
 | `components/MgrModal.js` | 4.13 kB | 1.51 kB |
 | `components/MgrDataTable.js` | 3.61 kB | 1.41 kB |
+| `components/MgrModuleChip.js` | 3.05 kB | 1.40 kB |
 | `components/MgrTabs.js` | 2.85 kB | 1.28 kB |
 | `components/MgrInput.js` | 2.80 kB | 1.16 kB |
-| `index.js` | 2.71 kB | 0.87 kB |
+| `index.js` | 2.79 kB | 0.89 kB |
 | `components/MgrModuleSlot.js` | 2.70 kB | 1.08 kB |
 | `components/MgrSelect.js` | 2.49 kB | 1.15 kB |
 | `components/MgrTextarea.js` | 2.47 kB | 1.12 kB |
@@ -42,4 +43,4 @@
 | `components/MgrPermissionGate.js` | 0.17 kB | 0.16 kB |
 | `chunks/useRadioGroup-rdpOpp-8.js` | 0.12 kB | 0.13 kB |
 
-27 component entries, 6 shared chunk(s), 1 stylesheet(s). Entry + chunks + css gzipped: 8.97 kB. Average component chunk: 1.28 kB.
+28 component entries, 6 shared chunk(s), 1 stylesheet(s). Entry + chunks + css gzipped: 9.36 kB. Average component chunk: 1.29 kB.

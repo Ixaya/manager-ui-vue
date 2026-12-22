@@ -83,9 +83,21 @@ One module in the admin's list, showing what the registry says about it — `ena
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `module` | ModuleManifest | — | `name`, `contract`, `title`, `description`, `license`, `provides`, `state`, `stateDetail`, `permission`, and `version`/`manager` when it is third-party. |
+| `module` | ModuleManifest | — | `name`, `contract`, `title`, `description`, `license`, `provides`, `state`, `stateDetail`, `permission`, `catalog`, and `version`/`manager` when it is third-party. |
 | `canManage` | boolean | false | Without it the card says it is read only instead of showing a control that will 403. |
 | `busy` | boolean | false | — |
+| `icon` | string \| null | null | The module's SVG as text, once the host has read `catalog.icon.path`. Without it the chip shows the initials, in the same box. |
+
+### MgrModuleChip
+
+The sign of a module: a square in the colour of its category holding the icon the manifest declares, or the two initials of its name. The box is the same in both cases and in all three sizes, so the catalog does not move when a module arrives without an icon — and a third-party row lines up with a first-party one.
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `name` | string | — | The module slug. The initials come from it: the initial of the two first segments (`content_wiki` → `CW`), or the first two letters of one word (`passkeys` → `PA`). |
+| `icon` | string \| null | null | The SVG as text. It is sanitised (only `svg`/`g`/`path`/`rect`/`circle`; no `script`, `on*`, `href`, `style` or `foreignObject`) and inlined, because `currentColor` does not cross a document boundary and an `<img src>` would paint the glyph black. |
+| `category` | string \| string[] \| null | null | The manifest's `catalog.categories`. The first *known* slug paints the chip; a slug nobody knows, or no slug at all, means `data-category="unknown"`: sunken surface and hairline, never another category's colour. |
+| `size` | 'md' \| 'lg' \| 'bare' | 'md' | 64 in the catalog, 96 in the module's own page, 32 in a dense row. The glyph is 32, 64 and 32: it never goes below 32. |
 
 ### MgrSessionList
 

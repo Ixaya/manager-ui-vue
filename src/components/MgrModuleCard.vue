@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import type { BadgeTone, ModuleManifest } from '../types';
 import MgrBadge from './MgrBadge.vue';
 import MgrButton from './MgrButton.vue';
+import MgrModuleChip from './MgrModuleChip.vue';
 
 defineOptions({ name: 'MgrModuleCard' });
 
@@ -14,6 +15,10 @@ defineOptions({ name: 'MgrModuleCard' });
  * `invalid` module says why in `stateDetail`. A first-party module declares no
  * version — it inherits the framework's — so the card omits the field instead of
  * printing an empty line.
+ *
+ * The chip sits to the left of the title, on the same line: the module's sign and
+ * its name are read together, and a list of cards keeps one row height whether a
+ * module ships an icon or only a name.
  */
 const props = withDefaults(
   defineProps<{
@@ -22,8 +27,13 @@ const props = withDefaults(
     canManage?: boolean;
     /** Shown while the toggle is in flight. */
     busy?: boolean;
+    /**
+     * The module's icon as SVG text, once the host has read `catalog.icon.path`.
+     * Absent means the chip shows the initials: the box does not change.
+     */
+    icon?: string | null;
   }>(),
-  { canManage: false, busy: false },
+  { canManage: false, busy: false, icon: null },
 );
 
 const emit = defineEmits<{ toggle: [name: string, next: boolean]; open: [name: string] }>();
@@ -38,24 +48,28 @@ const TONES: Record<string, BadgeTone> = {
 const tone = computed(() => TONES[props.module.state] ?? 'neutral');
 const ports = computed(() => Object.entries(props.module.provides ?? {}));
 const isOn = computed(() => props.module.state === 'enabled');
+const categories = computed(() => props.module.catalog?.categories ?? null);
 </script>
 
 <template>
   <article class="mgr-module" :class="`mgr-module--${module.state}`">
     <header class="mgr-module__head">
       <div class="mgr-module__id">
-        <h3 class="mgr-module__title">{{ module.title }}</h3>
-        <p class="mgr-module__key">
-          <code>{{ module.name }}</code>
-          <span class="mgr-module__sep" aria-hidden="true">·</span>
-          <span>contract {{ module.contract }}</span>
-          <template v-if="module.version">
+        <MgrModuleChip :name="module.name" :icon="icon" :category="categories" />
+        <div class="mgr-module__names">
+          <h3 class="mgr-module__title">{{ module.title }}</h3>
+          <p class="mgr-module__key">
+            <code>{{ module.name }}</code>
             <span class="mgr-module__sep" aria-hidden="true">·</span>
-            <span>{{ module.version }}</span>
-          </template>
-          <span class="mgr-module__sep" aria-hidden="true">·</span>
-          <span>{{ module.license }}</span>
-        </p>
+            <span>contract {{ module.contract }}</span>
+            <template v-if="module.version">
+              <span class="mgr-module__sep" aria-hidden="true">·</span>
+              <span>{{ module.version }}</span>
+            </template>
+            <span class="mgr-module__sep" aria-hidden="true">·</span>
+            <span>{{ module.license }}</span>
+          </p>
+        </div>
       </div>
       <MgrBadge :tone="tone" dot>{{ module.state }}</MgrBadge>
     </header>
@@ -122,6 +136,13 @@ const isOn = computed(() => props.module.state === 'enabled');
 }
 
 .mgr-module__id {
+  display: flex;
+  align-items: center;
+  gap: var(--mgr-space-12);
+  min-width: 0;
+}
+
+.mgr-module__names {
   min-width: 0;
 }
 

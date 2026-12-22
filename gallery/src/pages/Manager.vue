@@ -7,6 +7,7 @@ import {
   MgrDataTable,
   MgrLoginForm,
   MgrModuleCard,
+  MgrModuleChip,
   MgrModuleSlot,
   MgrPermissionGate,
   MgrSessionList,
@@ -24,6 +25,72 @@ import {
 import Demo from '../components/Demo.vue';
 
 /** Illustrative data only: no real account, module or customer appears here. */
+
+/**
+ * The icons as the registry hands them over: SVG text, not a URL. Five of the ten
+ * delivered in `t_e32704a6`, one per category.
+ */
+const ICONS: Record<string, string> = {
+  wiki: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(0 -4)">
+    <path d="M128 76C112 60 88 56 60 60v128c28-4 52 0 68 16 16-16 40-20 68-16V60c-28-4-52 0-68 16Z"/>
+    <path d="M128 76v128"/>
+  </g>
+</svg>`,
+  passkeys: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="84" cy="124" r="32"/>
+  <path d="M116 124h88"/>
+  <path d="M172 124v40"/>
+</svg>`,
+  audit: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="56" y="40" width="144" height="176" rx="20"/>
+  <path d="M88 88h80"/>
+  <path d="M88 160l28 28 60-60"/>
+</svg>`,
+  settings: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M48 96h20"/>
+  <circle cx="96" cy="96" r="24"/>
+  <path d="M128 96h80"/>
+  <path d="M48 160h88"/>
+  <circle cx="168" cy="160" r="24"/>
+  <path d="M200 160h8"/>
+</svg>`,
+  demo: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M92 52h72"/>
+  <path d="M100 52v44l-32 88q-4 20 16 20h88q20 0 16-20l-32-88V52"/>
+  <path d="M80 156h96"/>
+</svg>`,
+};
+
+/** The three sizes of the chip, with the module each one stands for. */
+const CHIP_SIZES = [
+  { size: 'md' as const, name: 'wiki', label: '64 · catálogo', category: 'content' },
+  { size: 'lg' as const, name: 'passkeys', label: '96 · ficha', category: 'identity' },
+  { size: 'bare' as const, name: 'audit', label: '32 · fila densa', category: 'security' },
+];
+
+/** The five categories, one module each, with the icon the registry delivered. */
+const CATEGORY_CHIPS = [
+  { name: 'wiki', category: 'content' },
+  { name: 'passkeys', category: 'identity' },
+  { name: 'audit', category: 'security' },
+  { name: 'settings', category: 'operations' },
+  { name: 'demo', category: 'platform' },
+] as const;
+
+/** One catalog row, twice: the only difference is whether the icon arrived. */
+const CATALOG_ROW: ModuleManifest = {
+  name: 'wiki',
+  contract: 1,
+  title: 'Wiki',
+  description: 'Hierarchical Markdown pages with append-only revisions.',
+  license: 'MIT',
+  provides: { storage: ['filesystem'], search: ['sql'] },
+  state: 'enabled',
+  permission: 'wiki.view',
+  catalog: { icon: { path: 'assets/icon.svg', bytes: 340 }, categories: ['content'] },
+};
+
 
 // --- the RBAC the whole page reads -------------------------------------------------
 const GRANTS: Record<string, string[]> = {
@@ -416,6 +483,67 @@ const tab = ref('screen');
     <p v-if="moduleEvents.length" class="screen__hint" role="status">Events: {{ moduleEvents.join(' · ') }}</p>
   </Demo>
 
+  <Demo id="module-chip">
+    <div class="stack">
+      <div class="chips">
+        <div v-for="variant in CHIP_SIZES" :key="variant.size" class="chips__cell">
+          <p class="box__caption">{{ variant.label }}</p>
+          <div class="chips__pair">
+            <MgrModuleChip
+              :name="variant.name"
+              :icon="ICONS[variant.name]"
+              :category="variant.category"
+              :size="variant.size"
+            />
+            <MgrModuleChip :name="variant.name" :category="variant.category" :size="variant.size" />
+          </div>
+          <p class="box__hint">icono · iniciales · {{ variant.category }}</p>
+        </div>
+        <div class="chips__cell">
+          <p class="box__caption">96 · sin categoría</p>
+          <div class="chips__pair">
+            <MgrModuleChip name="books" :icon="ICONS.demo" size="lg" />
+            <MgrModuleChip name="books" size="lg" />
+          </div>
+          <p class="box__hint">slug desconocido: superficie hundida y filete</p>
+        </div>
+      </div>
+
+      <p class="screen__note">
+        Las cinco categorías de casa, una por chip: <code>content</code> teal, <code>identity</code> azul,
+        <code>security</code> magenta, <code>operations</code> oliva y <code>platform</code> grafito. El glifo
+        mide 32 en el chip de 64, 64 en el de 96 y nunca baja de 32.
+      </p>
+
+      <div class="chips">
+        <MgrModuleChip
+          v-for="chip in CATEGORY_CHIPS"
+          :key="chip.name"
+          :name="chip.name"
+          :icon="ICONS[chip.name]"
+          :category="chip.category"
+        />
+        <MgrModuleChip name="rbac" category="security" />
+        <MgrModuleChip name="sessions" category="identity" />
+        <MgrModuleChip name="media" category="content" />
+      </div>
+
+      <p class="box__caption">La fila del catálogo con icono y sin icono: mismo alto, misma x del título</p>
+      <div class="catalog-rows">
+        <div class="catalog-rows__cell" data-row="icon">
+          <MgrModuleCard :module="CATALOG_ROW" :icon="ICONS.wiki" />
+        </div>
+        <div class="catalog-rows__cell" data-row="initials">
+          <MgrModuleCard :module="CATALOG_ROW" />
+        </div>
+      </div>
+      <p class="screen__note">
+        El chip ocupa la misma caja en los dos casos, así que la fila no se mueve: un módulo de terceros sin
+        <code>catalog.icon</code> se alinea con uno de casa, y el catálogo no cambia de alto al instalarlo.
+      </p>
+    </div>
+  </Demo>
+
   <Demo id="session-list">
     <MgrTabs
       v-model="tab"
@@ -566,6 +694,40 @@ const tab = ref('screen');
   display: flex;
   flex-direction: column;
   gap: var(--mgr-space-12);
+}
+
+/* Page layout for the chip demo: the chips in a row, and the catalog rows side by
+   side so the two heights can be read off at a glance. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--mgr-space-16);
+}
+
+.chips__cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mgr-space-6);
+}
+
+.chips__pair {
+  display: flex;
+  align-items: center;
+  gap: var(--mgr-space-8);
+}
+
+/* The two catalog rows, stacked: same column, so «same height» and «same x of the
+   title» are read as absolute numbers, not as offsets. */
+.catalog-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mgr-space-12);
+}
+
+.catalog-rows__cell {
+  display: flex;
+  flex-direction: column;
 }
 
 @media (max-width: 47.9rem) {

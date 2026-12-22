@@ -16,8 +16,10 @@ mkdir -p "$consumer"
 cd "$consumer"
 
 echo "== packing =="
-ui_tgz="$(cd "$root" && npm pack --silent --pack-destination "$consumer")"
-tk_tgz="$(cd "$tokens_dir" && npm pack --silent --pack-destination "$consumer")"
+# Both packages have a `prepack` that builds and logs, so `npm pack --silent` prints the
+# build output too: the tarball name is the last line, and it is the only line we want.
+ui_tgz="$(cd "$root" && npm pack --silent --pack-destination "$consumer" | tail -n 1)"
+tk_tgz="$(cd "$tokens_dir" && npm pack --silent --pack-destination "$consumer" | tail -n 1)"
 echo "ui: $ui_tgz"
 echo "tokens: $tk_tgz"
 
@@ -46,7 +48,7 @@ done
 
 cat > ok.ts <<'TS'
 import { h } from 'vue';
-import { MgrButton, MgrState, MgrDataTable, MgrPermissionGate, MgrModuleSlot } from '@ixaya/manager-ui-vue';
+import { MgrButton, MgrState, MgrDataTable, MgrPermissionGate, MgrModuleSlot, MgrModuleChip } from '@ixaya/manager-ui-vue';
 import type { RestError, ManagerListResponse, TableColumn } from '@ixaya/manager-ui-vue';
 
 const error: RestError = { status: 1, message: 'The session expired.', httpStatus: 401 };
@@ -57,28 +59,32 @@ h(MgrState, { variant: 'forbidden', permission: 'users.read' });
 h(MgrState, { variant: 'error', error });
 h(MgrPermissionGate, { require: 'users.read', fallback: 'state' }, () => 'content');
 h(MgrModuleSlot, { slot: 'admin.nav.secondary', registry: { slots: {} } });
+h(MgrModuleChip, { name: 'content_wiki', category: ['content'], size: 'lg' });
 
 // `h()` accepts any prop bag, so the contract is checked on the instance props: this is the
 // shape a consumer must pass, and it only compiles if the declarations survived the build.
 type ButtonProps = InstanceType<typeof MgrButton>['$props'];
 type StateProps = InstanceType<typeof MgrState>['$props'];
 type TableProps = InstanceType<typeof MgrDataTable>['$props'];
+type ChipProps = InstanceType<typeof MgrModuleChip>['$props'];
 
 const buttonProps: Partial<ButtonProps> = { variant: 'primary', size: 'lg', disabled: false };
 const stateProps: Partial<StateProps> = { variant: 'empty', description: 'Nothing yet.' };
 const tableProps: Partial<TableProps> = { label: 'Modules', result, columns };
+const chipProps: Partial<ChipProps> = { name: 'passkeys', icon: '<svg/>', category: 'identity', size: 'bare' };
 
-export { result, buttonProps, stateProps, tableProps };
+export { result, buttonProps, stateProps, tableProps, chipProps };
 TS
 
 cat > bad.ts <<'TS'
-import { MgrButton, MgrState, MgrDataTable } from '@ixaya/manager-ui-vue';
+import { MgrButton, MgrState, MgrDataTable, MgrModuleChip } from '@ixaya/manager-ui-vue';
 
 // Each line must be a compile error, and the directive above it is what proves it: if a
 // declaration degrades to `any`, that directive becomes unused and tsc fails here.
 type ButtonProps = InstanceType<typeof MgrButton>['$props'];
 type StateProps = InstanceType<typeof MgrState>['$props'];
 type TableProps = InstanceType<typeof MgrDataTable>['$props'];
+type ChipProps = InstanceType<typeof MgrModuleChip>['$props'];
 
 // @ts-expect-error — `purple` is not a ButtonVariant
 const badButton: Partial<ButtonProps> = { variant: 'purple' };
@@ -90,8 +96,10 @@ const badTotal: Partial<TableProps> = { label: 'Modules', result: { data: [], to
 const badColumn: Partial<TableProps> = { label: 'Modules', result: { data: [], total: 0 }, columns: [{ key: 'name' }] };
 // @ts-expect-error — a table without an accessible name is not in the system
 const noLabel: Pick<TableProps, 'result' | 'columns' | 'label'> = { result: { data: [], total: 0 }, columns: [] };
+// @ts-expect-error — `xl` is not a chip size: it is md, lg or bare
+const badChip: Partial<ChipProps> = { name: 'wiki', size: 'xl' };
 
-export { badButton, badState, badTotal, badColumn, noLabel };
+export { badButton, badState, badTotal, badColumn, noLabel, badChip };
 TS
 
 # skipLibCheck is on, as in every Vite template: declarations emitted by vue-tsc keep

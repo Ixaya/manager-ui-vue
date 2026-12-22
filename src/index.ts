@@ -14,9 +14,10 @@
  *   - the substrate (`MgrButton`, `MgrInput`, `MgrTable`…), the atoms and the
  *     furniture every screen needs;
  *   - the Manager layer (`MgrModuleSlot`, `MgrPermissionGate`, `MgrState`,
- *     `MgrDataTable`, `MgrModuleCard`, `MgrSessionList`, `MgrLoginForm`), which
- *     encodes the concepts that only exist here: the modules registry, `can()`,
- *     the REST error envelope, the list response shape and the auth endpoint.
+ *     `MgrDataTable`, `MgrModuleCard`, `MgrModuleChip`, `MgrSessionList`,
+ *     `MgrLoginForm`), which encodes the concepts that only exist here: the
+ *     modules registry, `can()`, the REST error envelope, the list response shape
+ *     and the auth endpoint.
  */
 import type { App, Plugin } from 'vue';
 
@@ -34,6 +35,7 @@ import MgrLoginForm from './components/MgrLoginForm.vue';
 import MgrMenu from './components/MgrMenu.vue';
 import MgrModal from './components/MgrModal.vue';
 import MgrModuleCard from './components/MgrModuleCard.vue';
+import MgrModuleChip from './components/MgrModuleChip.vue';
 import MgrModuleSlot from './components/MgrModuleSlot.vue';
 import MgrPagination from './components/MgrPagination.vue';
 import MgrPermissionGate from './components/MgrPermissionGate.vue';
@@ -63,6 +65,7 @@ export {
   MgrMenu,
   MgrModal,
   MgrModuleCard,
+  MgrModuleChip,
   MgrModuleSlot,
   MgrPagination,
   MgrPermissionGate,
@@ -98,6 +101,7 @@ export const components = {
   MgrMenu,
   MgrModal,
   MgrModuleCard,
+  MgrModuleChip,
   MgrModuleSlot,
   MgrPagination,
   MgrPermissionGate,

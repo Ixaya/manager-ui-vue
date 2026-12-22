@@ -13,7 +13,8 @@ in Manager, because they are what a Manager frontend needs on day one:
 | `MgrPermissionGate` | The framework's `can()`, provided once at the root. Fails closed: no wiring, no content. |
 | `MgrState` | The four states — `empty`, `loading`, `error`, `forbidden` — and the renderer for the REST error envelope (`status`, `message`, `error.heading/class/errno`), including the suppressed 5xx that carries no diagnostics at all. |
 | `MgrDataTable` | The list response shape `{ data, total, filtered }`, with server paging and a header that says «Showing 8 of 214» when the search narrowed the set. |
-| `MgrModuleCard` | What the registry says about a module — `enabled`, `disabled`, `invalid` with the reason, `unchecked` — plus contract, version, licence, ports and permission. |
+| `MgrModuleCard` | What the registry says about a module — `enabled`, `disabled`, `invalid` with the reason, `unchecked` — plus contract, version, licence, ports and permission. The chip with the module's icon sits to the left of its title. |
+| `MgrModuleChip` | The sign of a module: the category's colour (`catalog.categories`), the icon the manifest declares or the two initials of its name, in one box of 64, 96 or 32 px. The SVG is sanitised and inlined — an `<img src>` would paint the glyph black. |
 | `MgrSessionList` | Open sessions per device, with revocation. The session holding this browser is never revocable from the list. |
 | `MgrLoginForm` | `/auth/api/login`, a 401 rendered as the sentence the server wrote, and passkey/SSO only when the host declares them. |
 

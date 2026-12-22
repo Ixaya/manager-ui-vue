@@ -107,6 +107,27 @@ export interface ManagerListResponse<Row = Record<string, unknown>> {
   filtered?: number;
 }
 
+/**
+ * What a module declares for the catalog, in its own `module.json`
+ * (the block approved in `t_0233eaeb`):
+ *
+ *   "catalog": { "icon": { "path": "assets/icon.svg", "bytes": 340 }, "categories": ["content"] }
+ *
+ * The icon is a path *inside* the module, not markup: the host reads the bytes
+ * over the module assets route and hands the SVG text to the card, because an
+ * `<img src>` paints the glyph black (currentColor does not cross a document
+ * boundary). See `MgrModuleChip`.
+ */
+export interface ModuleCatalog {
+  icon?: {
+    path: string;
+    /** Size on disk. The registry checks it; the interface never needs it. */
+    bytes?: number;
+  };
+  /** Slugs of the catalog vocabulary. The chip paints the first one it knows. */
+  categories?: string[];
+}
+
 /** What the modules registry knows about one module (see modules/contract-v1). */
 export type ModuleState = 'enabled' | 'disabled' | 'invalid' | 'unchecked';
 
@@ -132,6 +153,8 @@ export interface ModuleManifest {
   stateDetail?: string;
   /** Permission a person needs to see this module in the admin. */
   permission?: string;
+  /** What the module declares for the catalog: its icon and its categories. */
+  catalog?: ModuleCatalog;
 }
 
 /** One thing a module puts in one of the template's slots. */

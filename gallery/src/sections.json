@@ -72,9 +72,20 @@
           "id": "module-card", "title": "MgrModuleCard", "page": "manager",
           "intent": "One module in the admin's list, showing what the registry says about it — `enabled`, `disabled`, `invalid` with the reason, `unchecked` — not what the manifest claims.",
           "props": [
-            { "name": "module", "type": "ModuleManifest", "note": "`name`, `contract`, `title`, `description`, `license`, `provides`, `state`, `stateDetail`, `permission`, and `version`/`manager` when it is third-party." },
+            { "name": "module", "type": "ModuleManifest", "note": "`name`, `contract`, `title`, `description`, `license`, `provides`, `state`, `stateDetail`, `permission`, `catalog`, and `version`/`manager` when it is third-party." },
             { "name": "canManage", "type": "boolean", "default": "false", "note": "Without it the card says it is read only instead of showing a control that will 403." },
-            { "name": "busy", "type": "boolean", "default": "false" }
+            { "name": "busy", "type": "boolean", "default": "false" },
+            { "name": "icon", "type": "string | null", "default": "null", "note": "The module's SVG as text, once the host has read `catalog.icon.path`. Without it the chip shows the initials, in the same box." }
+          ]
+        },
+        {
+          "id": "module-chip", "title": "MgrModuleChip", "page": "manager",
+          "intent": "The sign of a module: a square in the colour of its category holding the icon the manifest declares, or the two initials of its name. The box is the same in both cases and in all three sizes, so the catalog does not move when a module arrives without an icon — and a third-party row lines up with a first-party one.",
+          "props": [
+            { "name": "name", "type": "string", "note": "The module slug. The initials come from it: the initial of the two first segments (`content_wiki` → `CW`), or the first two letters of one word (`passkeys` → `PA`)." },
+            { "name": "icon", "type": "string | null", "default": "null", "note": "The SVG as text. It is sanitised (only `svg`/`g`/`path`/`rect`/`circle`; no `script`, `on*`, `href`, `style` or `foreignObject`) and inlined, because `currentColor` does not cross a document boundary and an `<img src>` would paint the glyph black." },
+            { "name": "category", "type": "string | string[] | null", "default": "null", "note": "The manifest's `catalog.categories`. The first *known* slug paints the chip; a slug nobody knows, or no slug at all, means `data-category=\"unknown\"`: sunken surface and hairline, never another category's colour." },
+            { "name": "size", "type": "'md' | 'lg' | 'bare'", "default": "'md'", "note": "64 in the catalog, 96 in the module's own page, 32 in a dense row. The glyph is 32, 64 and 32: it never goes below 32." }
           ]
         },
         {
