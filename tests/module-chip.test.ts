@@ -164,6 +164,36 @@ describe('MgrModuleChip — the sanitiser', () => {
     expect(wrapper.find('path').attributes('onload')).toBeUndefined();
     cleanup(wrapper);
   });
+
+  // A group only paints through its children. Once `<use>` is dropped — the
+  // sprite pattern of any third-party icon — a container is not a glyph, and the
+  // box must fall back to the initials instead of staying empty.
+  it('falls back to the initials when only empty containers survive', () => {
+    const boxes = [
+      '<svg viewBox="0 0 256 256"><g></g></svg>',
+      '<svg viewBox="0 0 256 256"><g><use href="#c"/></g></svg>',
+      '<svg viewBox="0 0 256 256"><g><defs><circle id="c" cx="1" cy="1" r="1"/></defs><use href="#c"/></g></svg>',
+      '<svg viewBox="0 0 256 256"><g><text>W</text></g></svg>',
+      '<svg viewBox="0 0 256 256"><g><script>window.__pwned = true;</script></g></svg>',
+    ];
+    for (const icon of boxes) {
+      const wrapper = mount(MgrModuleChip, { props: { name: 'wiki', icon, category: 'content' } });
+      expect(wrapper.find('svg').exists()).toBe(false);
+      expect(wrapper.text()).toBe('WI');
+      cleanup(wrapper);
+    }
+    expect((window as unknown as { __pwned?: boolean }).__pwned).toBeUndefined();
+  });
+
+  it('keeps a group that does hold a shape, one level down', () => {
+    const wrapper = mount(MgrModuleChip, {
+      props: { name: 'wiki', icon: '<svg viewBox="0 0 256 256"><g><g><path d="M0 0h8"/></g></g></svg>' },
+    });
+    expect(wrapper.find('svg').exists()).toBe(true);
+    expect(wrapper.findAll('path')).toHaveLength(1);
+    expect(wrapper.text()).toBe('');
+    cleanup(wrapper);
+  });
 });
 
 describe('MgrModuleCard — the chip in the card', () => {

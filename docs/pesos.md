@@ -19,7 +19,7 @@
 | `components/MgrSessionList.js` | 4.14 kB | 1.48 kB |
 | `components/MgrModal.js` | 4.13 kB | 1.51 kB |
 | `components/MgrDataTable.js` | 3.61 kB | 1.41 kB |
-| `components/MgrModuleChip.js` | 3.05 kB | 1.40 kB |
+| `components/MgrModuleChip.js` | 3.09 kB | 1.43 kB |
 | `components/MgrTabs.js` | 2.85 kB | 1.28 kB |
 | `components/MgrInput.js` | 2.80 kB | 1.16 kB |
 | `index.js` | 2.79 kB | 0.89 kB |

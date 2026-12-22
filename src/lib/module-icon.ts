@@ -92,6 +92,12 @@ function serialize(element: Element): string {
  * Reads an SVG document and returns markup with only the allowed elements and
  * attributes, or `''` when there is nothing drawable left.
  *
+ * "Drawable" is a shape, not a container: a `<g>` only paints through its
+ * children, so `<svg><g></g></svg>` and the sprite pattern
+ * `<svg><g><use href="#c"/></g></svg>` have nothing to paint once `<use>` is
+ * dropped, and returning them would leave the chip with an empty box instead of
+ * falling back to the initials.
+ *
  * Parsing happens in a `DOMParser` document, which never runs scripts, and the
  * output is rebuilt from scratch: the original string is never copied into the
  * page, so `<script>`, `on*`, `href`, `style` and `foreignObject` cannot survive
@@ -112,6 +118,8 @@ export function sanitizeIcon(source: string | null | undefined): string {
     .map(serialize)
     .join('');
   if (shapes === '') return '';
+  // Attribute values are escaped, so this can only match an element of ours.
+  if (!/<(?:path|rect|circle)[\s/>]/.test(shapes)) return '';
 
   const attributes = serializeAttributes(root);
   return `<svg${attributes ? ` ${attributes}` : ''}>${shapes}</svg>`;
