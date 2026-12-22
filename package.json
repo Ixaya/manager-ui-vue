@@ -4,10 +4,13 @@
   "description": "Ixaya design language — Vue 3 components built on @ixaya/manager-design-tokens. No UI dependencies.",
   "license": "MIT",
   "author": "Ixaya",
-  "homepage": "https://ixaya.org",
+  "homepage": "https://manager-ui-vue.pages.dev",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Ixaya/manager-ui-vue.git"
+    "url": "git+https://github.com/Ixaya/manager-ui-vue.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Ixaya/manager-ui-vue/issues"
   },
   "type": "module",
   "engines": {
